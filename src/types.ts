@@ -28,7 +28,7 @@ export interface GameRoom {
 
 export interface GameSession {
   gameId: string | number;
-  players: [string | number, string | number];
+  players: string[];
   ships: Map<string | number, Ship[]>;
   board: Map<string | number, Set<string>>;
   currentTurn: string | number;
