@@ -43,9 +43,11 @@ export class GameManager {
 
     const gameId = String(++this.gameCounter);
 
+    const sortedPlayers = [...players].sort((a, b) => Number(a.index) - Number(b.index));
+
     const idPlayerMap = new Map<string, string>();
-    idPlayerMap.set(String(players[0]!.index), '1');
-    idPlayerMap.set(String(players[1]!.index), '2');
+    idPlayerMap.set(String(sortedPlayers[0]!.index), '1');
+    idPlayerMap.set(String(sortedPlayers[1]!.index), '2');
 
     const game: GameSession = {
       gameId,
@@ -85,10 +87,14 @@ export class GameManager {
     y: number,
   ): { success: boolean; status?: AttackStatus; hitPositions?: Position[] } {
     const game = this.games.get(gameId);
-    if (!game || game.currentTurn !== idPlayer) return { success: false };
+    if (!game || game.currentTurn !== idPlayer) {
+      return { success: false };
+    }
 
     const opponent = game.players.find((p) => p !== idPlayer);
-    if (!opponent) return { success: false };
+    if (!opponent) {
+      return { success: false };
+    }
 
     const opponentShips = game.ships.get(opponent) || [];
     const opponentBoard = game.board.get(opponent) || new Set();

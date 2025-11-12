@@ -162,23 +162,57 @@ export class MessageHandler {
 
   private handleAddShips(data: AddShipsData): Array<{ target: string; data: WSMessage }> {
     const game = this.gameManager.getGame(String(data.gameId));
-    if (!game) return [];
+    if (!game) {
+      return [
+        {
+          target: String(data.indexPlayer),
+          data: {
+            type: 'error',
+            data: JSON.stringify({ errorText: 'Game not found' }),
+            id: 0,
+          },
+        },
+      ];
+    }
 
     const idPlayer = game.playerMap.get(String(data.indexPlayer));
-    if (!idPlayer) return [];
+    if (!idPlayer) {
+      return [
+        {
+          target: String(data.indexPlayer),
+          data: {
+            type: 'error',
+            data: JSON.stringify({ errorText: 'Player not in game' }),
+            id: 0,
+          },
+        },
+      ];
+    }
 
     const success = this.gameManager.addShips(String(data.gameId), idPlayer, data.ships);
-    if (!success) return this.errorResponseByIndex(data.indexPlayer, 'Cannot add ships');
+
+    if (!success) {
+      return [
+        {
+          target: String(data.indexPlayer),
+          data: {
+            type: 'error',
+            data: JSON.stringify({ errorText: 'Cannot add ships' }),
+            id: 0,
+          },
+        },
+      ];
+    }
 
     if (this.gameManager.isGameReady(String(data.gameId))) {
       const responses: Array<{ target: string; data: WSMessage }> = [];
 
-      for (const [globalIndex, idPlayer] of game.playerMap.entries()) {
-        const playerShips = game.ships.get(idPlayer) || [];
+      for (const [globalIndex] of game.playerMap.entries()) {
         const startGameData: StartGameResponse = {
-          ships: playerShips,
-          currentPlayerIndex: idPlayer,
+          ships: [],
+          currentPlayerIndex: game.currentTurn,
         };
+
         responses.push({
           target: globalIndex,
           data: {
@@ -266,7 +300,6 @@ export class MessageHandler {
 
     return responses;
   }
-
   private handleRandomAttack(data: RandomAttackData): Array<{ target: string; data: WSMessage }> {
     const game = this.gameManager.getGame(String(data.gameId));
     if (!game) return [];
